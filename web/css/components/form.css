@@ -1,11 +1,11 @@
 /* Forms: .c-form, .c-field, .c-input. */
 .c-form {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 .c-form__title {
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
 }
 
 .c-form__intro {
@@ -14,21 +14,22 @@
 }
 
 .c-form__error {
-  padding: var(--space-3);
-  border: var(--border-width) solid var(--color-danger);
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
+  background: var(--color-danger-wash);
   color: var(--color-danger);
   font-size: var(--text-sm);
+  animation: settle var(--duration-normal) var(--ease-snap);
 }
 
 .c-field {
   display: grid;
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 
 .c-field__label {
   font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-bold);
 }
 
 .c-field__hint {
@@ -36,27 +37,41 @@
   font-size: var(--text-xs);
 }
 
+/* Fields keep one border width in every state; focus is an inset outline. */
 .c-input {
   width: 100%;
   min-height: 2.5rem;
   padding: var(--space-2) var(--space-3);
-  border: var(--border-width) solid var(--color-border);
+  border: var(--border-width) solid var(--color-field-edge);
   border-radius: var(--radius-md);
   background: var(--color-surface);
-  transition: border-color var(--duration-fast) var(--ease-standard);
+  transition: border-color var(--duration-fast) var(--ease-snap),
+    background-color var(--duration-fast) var(--ease-snap);
 }
 
 .c-input:hover {
-  border-color: var(--color-text-muted);
+  border-color: var(--color-text);
 }
 
 .c-input:focus-visible {
   border-color: var(--color-focus);
-  outline-offset: 0;
+  outline: 2px solid var(--color-focus);
+  outline-offset: -1px;
+}
+
+.c-input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .c-input[aria-invalid="true"] {
   border-color: var(--color-danger);
+  background: var(--color-danger-wash);
+}
+
+.c-input::placeholder {
+  color: var(--color-text-muted);
+  opacity: 0.8;
 }
 
 .c-input--mono {
@@ -73,14 +88,20 @@
 }
 
 .c-field__value {
+  display: inline-flex;
   margin-left: var(--space-2);
-  color: var(--color-text-muted);
-  font-weight: var(--weight-regular);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
 }
 
 .c-range {
   width: 100%;
-  accent-color: var(--color-accent);
+  max-width: 36rem;
+  accent-color: var(--color-control);
 }
 
 .c-check {
@@ -92,12 +113,16 @@
 }
 
 .c-check input {
-  margin-top: 0.2rem;
-  accent-color: var(--color-accent);
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.15rem;
+  accent-color: var(--color-control);
 }
 
 .c-form__actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
-  gap: var(--space-2);
+  align-items: center;
+  gap: var(--space-3);
 }

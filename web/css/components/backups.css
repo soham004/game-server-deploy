@@ -55,8 +55,8 @@
   border-bottom: 0;
 }
 
-.c-backups__table tr.is-pinned td:first-child {
-  box-shadow: inset 3px 0 0 var(--color-accent);
+.c-backups__table tr.is-pinned td {
+  background: var(--color-accent-wash);
 }
 
 .c-backups__date,

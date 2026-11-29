@@ -187,13 +187,14 @@ export async function mount(root) {
     const available = instances.filter((instance) => !granted.has(instance.id));
     const newServer = h('select', { class: 'c-input', 'aria-label': 'Server' }, available.map((i) => h('option', { value: i.id }, i.name)));
     const newGrant = grantSelect('viewer', () => {});
-    access.replaceChildren(
+    // replaceChildren() would print a null as the text "null", so drop the add row when there is nothing to add.
+    access.replaceChildren(...[
       h('h2', { class: 'c-users__heading' }, `Servers ${user.username} can use`),
       rows.length > 0 ? h('ul', { class: 'c-users__grants' }, rows) : h('p', { class: 'c-muted' }, 'None yet.'),
       available.length > 0 ? h('div', { class: 'c-users__grant-add' }, newServer, newGrant,
         h('button', { class: 'c-button c-button--primary', type: 'button', onClick: () => setGrant(user, newServer.value, newGrant.value) }, 'Give access'))
         : null,
-    );
+    ].filter(Boolean));
     access.hidden = false;
     access.scrollIntoView({ block: 'nearest' });
   }

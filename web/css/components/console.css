@@ -1,22 +1,23 @@
 /* Server console. */
 .c-console {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
 .c-console__viewport {
   position: relative;
-  height: min(60vh, 36rem);
+  height: min(60dvh, 36rem);
   overflow-y: auto;
-  border: var(--border-width) solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-console-bg);
+  border-radius: var(--radius-lg);
+  background: var(--grain), var(--color-console-bg);
+  box-shadow: var(--shadow-md);
   color: var(--color-console-text);
+  scrollbar-color: var(--color-console-muted) transparent;
 }
 
 .c-console__lines {
   margin: 0;
-  padding: var(--space-3);
+  padding: var(--space-4) var(--space-5);
   list-style: none;
   font-family: var(--font-mono);
   font-size: var(--text-sm);
@@ -43,7 +44,6 @@
 
 .c-console__line.is-system {
   color: var(--color-console-muted);
-  font-style: italic;
 }
 
 .c-console__time {
@@ -67,6 +67,7 @@
 .c-console__prompt {
   color: var(--color-text-muted);
   font-family: var(--font-mono);
+  font-weight: var(--weight-bold);
 }
 
 .c-console__input {

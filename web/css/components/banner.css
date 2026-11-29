@@ -1,24 +1,23 @@
-/* Banner: a page-level notice (job progress, host problems). */
+/* Banner: a page-level notice (job progress, host problems), a tinted sheet in its colour. */
 
 .c-banner {
-  margin-bottom: var(--space-4);
-  padding: var(--space-3) var(--space-4);
-  border: var(--border-width) solid var(--color-border);
-  border-left-width: 4px;
+  margin-bottom: var(--space-5);
+  padding: var(--space-4) var(--space-5);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: var(--grain), var(--color-surface-muted);
   font-size: var(--text-sm);
 }
 
 .c-banner.is-info {
-  border-left-color: var(--color-focus);
+  background: var(--grain), var(--color-info-wash);
 }
 
 .c-banner.is-error {
-  border-left-color: var(--color-danger);
+  background: var(--grain), var(--color-danger-wash);
 }
 
 .c-banner__title {
   display: block;
   margin-bottom: var(--space-1);
+  font-size: var(--text-md);
 }

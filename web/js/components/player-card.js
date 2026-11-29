@@ -78,7 +78,8 @@ export function createPlayerCard({ instanceId, canManage, canAnyLevel, run, onCl
       ban ? `Banned${ban.expires ? ` until ${dateTime(ban.expires)}` : ''}${ban.reason ? `: ${ban.reason}` : ''}` : null,
     ].filter(Boolean);
     const uuid = known.uuid ?? online?.uuid ?? null;
-    element.replaceChildren(
+    // replaceChildren() would print a null as the text "null", so drop the parts that don't apply.
+    element.replaceChildren(...[
       h('header', { class: 'c-player-card__header' },
         head(uuid, player.name, 'is-large'),
         h('div', { class: 'c-player-card__title' },
@@ -96,7 +97,7 @@ export function createPlayerCard({ instanceId, canManage, canAnyLevel, run, onCl
       canManage && view.channel ? actions(online, operator, allowed, ban) : null,
       h('h3', { class: 'c-player-card__heading' }, 'Latest visits'),
       visits,
-    );
+    ].filter(Boolean));
   }
 
   function actions(online, operator, allowed, ban) {

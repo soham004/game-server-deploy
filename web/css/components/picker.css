@@ -7,6 +7,7 @@
 
 .c-picker__pane {
   display: grid;
+  align-content: start;
   gap: var(--space-2);
   min-width: 0;
 }
@@ -19,7 +20,7 @@
 
 .c-picker__heading {
   font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-bold);
 }
 
 .c-picker__toolbar {
@@ -47,6 +48,7 @@
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
+  scrollbar-width: thin;
 }
 
 .c-picker__pane:not(.c-picker__pane--versions) .c-picker__list {
@@ -90,26 +92,60 @@
 
 .c-picker__loaders {
   display: grid;
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 
 .c-picker__loader {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border: var(--border-width) solid var(--color-border);
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-md);
+  background: var(--grain), var(--color-surface);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-border), 0 3px 0 0 var(--color-edge);
   cursor: pointer;
+  transition: transform var(--duration-fast) var(--ease-snap),
+    background-color var(--duration-normal) var(--ease-snap),
+    color var(--duration-normal) var(--ease-snap);
 }
 
+.c-picker__loader input {
+  accent-color: var(--color-control);
+}
+
+.c-picker__loader:hover {
+  transform: translateY(-1px);
+}
+
+.c-picker__loader:active {
+  transform: translateY(2px);
+}
+
+/* The chosen software: ink card stock with paper type. */
 .c-picker__loader:has(input:checked) {
-  border-color: var(--color-accent);
+  background: var(--grain), var(--color-ink);
+  box-shadow: 0 3px 0 0 var(--color-ink-2);
+  color: var(--color-on-ink);
+}
+
+.c-picker__loader:has(input:checked) input {
+  accent-color: var(--color-accent);
+}
+
+.c-picker__loader:has(input:checked) .c-picker__loader-note {
+  color: var(--color-on-ink-muted);
+}
+
+.c-picker__loader:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .c-picker__loader.is-disabled {
   opacity: 0.55;
   cursor: not-allowed;
+  transform: none;
 }
 
 .c-picker__loader-name {

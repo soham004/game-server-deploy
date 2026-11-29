@@ -1,5 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="">
-  <path d="M16 2 29 9.5v13L16 30 3 22.5v-13Z" fill="#3f8f5a"/>
-  <path d="M16 2 29 9.5 16 17 3 9.5Z" fill="#6cc48a"/>
-  <path d="M16 17v13L3 22.5v-13Z" fill="#2c6b42"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Logo">
+  <!-- Three card-stock server slabs, stacked like cut paper. Colours follow css/tokens.css (Hum). -->
+  <g stroke="#1b1f27" stroke-width="3" stroke-linejoin="round">
+    <g transform="rotate(-5 32 14)">
+      <rect x="9" y="9.5" width="46" height="13" rx="5" fill="#1b1f27"/>
+      <rect x="9" y="6" width="46" height="13" rx="5" fill="#7fdc98"/>
+    </g>
+    <g transform="rotate(3 32 31)">
+      <rect x="6" y="27" width="52" height="13" rx="5" fill="#1b1f27"/>
+      <rect x="6" y="23.5" width="52" height="13" rx="5" fill="#f5d531"/>
+    </g>
+    <g transform="rotate(-2 32 49)">
+      <rect x="9" y="45" width="46" height="13" rx="5" fill="#1b1f27"/>
+      <rect x="9" y="41.5" width="46" height="13" rx="5" fill="#f2655f"/>
+    </g>
+  </g>
+  <g fill="#1b1f27">
+    <circle cx="47" cy="11.6" r="2.4" transform="rotate(-5 32 14)"/>
+    <circle cx="49" cy="30" r="2.4" transform="rotate(3 32 31)"/>
+    <circle cx="47" cy="48" r="2.4" transform="rotate(-2 32 49)"/>
+  </g>
+  <g stroke="#1b1f27" stroke-width="2.6" stroke-linecap="round" fill="none">
+    <path d="M15 12.5h9" transform="rotate(-5 32 14)"/>
+    <path d="M13 30h11" transform="rotate(3 32 31)"/>
+    <path d="M15 48h9" transform="rotate(-2 32 49)"/>
+  </g>
 </svg>

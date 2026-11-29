@@ -1,37 +1,47 @@
 /* Toast notifications (top-right stack, below the header: the bottom is where pages keep their
-   primary controls, like the console input and the properties Save bar). */
+   primary controls, like the console input and the properties Save bar). Each slides in as a
+   small sheet; the kind is the sheet's colour. */
 .c-toasts {
   position: fixed;
   right: var(--space-4);
-  top: calc(var(--space-8) + var(--space-2));
-  z-index: 100;
+  top: calc(var(--topbar-height) + var(--tear-height) + var(--space-3));
+  z-index: 500;
   pointer-events: none; /* only the toasts themselves take clicks */
   display: grid;
   gap: var(--space-2);
-  width: min(24rem, calc(100vw - 2 * var(--space-4)));
+  width: min(24rem, calc(100% - 2 * var(--space-4)));
 }
 
 .c-toast {
   pointer-events: auto;
   padding: var(--space-3) var(--space-4);
-  border: var(--border-width) solid var(--color-border);
-  border-left-width: 4px;
   border-radius: var(--radius-md);
-  background: var(--color-surface-raised);
-  box-shadow: var(--shadow-md);
+  background: var(--grain), var(--color-surface-raised);
+  box-shadow: 0 0 0 var(--border-width) var(--color-border), var(--shadow-md);
   font-size: var(--text-sm);
+  animation: toast-in var(--duration-long) var(--ease-snap) both;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px) rotate(1.5deg);
+  }
 }
 
 .c-toast--success {
-  border-left-color: var(--color-success);
+  background: var(--grain), var(--color-mint);
+  color: var(--color-accent-contrast);
 }
 
 .c-toast--error {
-  border-left-color: var(--color-danger);
+  background: var(--grain), var(--color-danger-fill);
+  color: var(--color-danger-contrast);
 }
 
 .c-toast--info {
-  border-left-color: var(--color-focus);
+  background: var(--grain), var(--color-sugar);
+  color: var(--color-accent-contrast);
 }
 
 .c-toast:has(.c-toast__action) {

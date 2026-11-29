@@ -62,7 +62,8 @@ export function createInstanceSettings({ instanceId, onSaved, onRestart }) {
   function render() {
     const java = data.java;
     const behavior = data.behavior;
-    form.replaceChildren(
+    // replaceChildren() would print a null as the text "null", so drop the parts this user doesn't get.
+    form.replaceChildren(...[
       data.can_edit ? null : h('p', { class: 'c-banner is-info' }, 'You can view these settings but not change them.'),
       h('fieldset', { class: 'c-fieldset c-settings__group' }, h('legend', null, 'General'),
         field('Name', input('name', data.name, { maxlength: 64, required: true })),
@@ -100,7 +101,7 @@ export function createInstanceSettings({ instanceId, onSaved, onRestart }) {
           'Older manual and scheduled backups are deleted after each new one. Pinned backups are always kept.'),
       ),
       data.can_edit ? h('div', { class: 'c-form__actions' }, h('button', { class: 'c-button c-button--primary', type: 'submit' }, 'Save settings')) : null,
-    );
+    ].filter(Boolean));
   }
 
   /** The fields that differ from what was loaded. */

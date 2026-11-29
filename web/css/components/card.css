@@ -1,10 +1,9 @@
-/* Cards and empty states. */
+/* Cards (cut sheets of card stock) and empty states. */
 .c-card {
   padding: var(--space-5);
-  border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+  background: var(--grain), var(--fibre), var(--color-surface);
+  box-shadow: 0 0 0 var(--border-width) var(--color-border), var(--shadow-sm);
 }
 
 .c-empty {
@@ -16,17 +15,22 @@
 }
 
 .c-empty__title {
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
 }
 
 .c-empty__text {
-  max-width: 32rem;
+  max-width: 34rem;
   color: var(--color-text-muted);
+}
+
+.c-empty .c-button {
+  margin-top: var(--space-3);
 }
 
 .c-boot {
   display: grid;
   place-items: center;
-  min-height: 100vh;
+  min-height: 100dvh;
   color: var(--color-text-muted);
+  animation: fade-in var(--duration-long) var(--ease-snap) 300ms both;
 }

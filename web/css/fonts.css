@@ -1,0 +1,17 @@
+/* Chillax, self-hosted (the CSP allows fonts from this origin only). Loaded by the app shell;
+   the sign-in and setup pages fall back to the system face in --font-display. */
+@font-face {
+  font-family: "Chillax";
+  src: url("/fonts/chillax-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Chillax";
+  src: url("/fonts/chillax-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}

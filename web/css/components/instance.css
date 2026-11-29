@@ -1,41 +1,77 @@
-/* Dashboard server cards, the instance page header, tabs, overview details, banners. */
+/* Dashboard server tiles, the instance page header, tabs, overview details, diagnostics. */
 .c-server-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: var(--space-6) var(--space-5);
 }
 
 .c-server-grid > .c-empty {
   grid-column: 1 / -1;
 }
 
+/* A server is a tile of card stock: press it to open. Its thick bottom edge says its state. */
 .c-server-card {
+  --edge-now: var(--edge-tile);
+  --state: var(--color-edge);
   display: grid;
+  grid-template-rows: auto auto 1fr;
   gap: var(--space-2);
-  padding: var(--space-4);
-  border: var(--border-width) solid var(--color-border);
+  min-height: 11rem;
+  padding: var(--space-5);
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+  background: var(--grain), var(--fibre), var(--color-surface);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-border),
+    0 var(--edge-now) 0 0 var(--state),
+    3px calc(var(--edge-now) + 6px) 16px -8px var(--color-shadow);
   color: inherit;
   text-decoration: none;
-  transition: border-color var(--duration-fast) var(--ease-standard);
+  transform: translateY(0);
+  transition: transform var(--duration-normal) var(--ease-snap),
+    box-shadow var(--duration-normal) var(--ease-snap);
+}
+
+.c-server-card.is-running {
+  --state: var(--color-mint-deep);
+}
+
+.c-server-card.is-starting,
+.c-server-card.is-stopping,
+.c-server-card.is-busy {
+  --state: var(--color-accent-deep);
+}
+
+.c-server-card.is-crashed {
+  --state: var(--color-danger-deep);
 }
 
 .c-server-card:hover {
-  border-color: var(--color-accent);
+  --edge-now: calc(var(--edge-tile) + 3px);
+  transform: translateY(-3px);
+}
+
+.c-server-card:active {
+  --edge-now: 1px;
+  transform: translateY(calc(var(--edge-tile) - 1px));
+  transition-duration: 60ms;
+}
+
+.c-server-card:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 4px;
 }
 
 .c-server-card__top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--space-3);
 }
 
 .c-server-card__name {
-  font-size: var(--text-lg);
-  overflow-wrap: anywhere;
+  font-size: var(--text-xl);
+  line-height: 1.1;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 .c-server-card__software {
@@ -45,9 +81,11 @@
 
 .c-server-card__facts {
   display: flex;
-  gap: var(--space-5);
+  align-self: end;
+  gap: var(--space-6);
   margin: 0;
-  font-size: var(--text-sm);
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--color-border);
 }
 
 .c-server-card__facts dt {
@@ -57,15 +95,19 @@
 
 .c-server-card__facts dd {
   margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
 }
 
 .c-instance-heading {
   display: grid;
-  gap: var(--space-1);
+  gap: var(--space-3);
+  min-width: 0;
 }
 
 .c-instance-heading__meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
 }
@@ -73,51 +115,87 @@
 .c-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  align-items: center;
+  gap: var(--space-3);
 }
 
-/* Scrolls sideways within itself on narrow screens rather than widening the page. */
+/* Tabs: a row of pills in a paper well; the open tab is ink with paper type. The row scrolls
+   sideways within itself rather than wrapping or widening the page. */
 .c-tabs__list {
   display: flex;
   gap: var(--space-1);
-  margin-bottom: var(--space-4);
-  border-bottom: var(--border-width) solid var(--color-border);
+  margin-bottom: var(--space-6);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-muted);
   overflow-x: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
 }
 
 .c-tabs__tab {
   flex: none;
-  white-space: nowrap;
-  padding: var(--space-2) var(--space-4);
+  min-height: 2.5rem;
+  padding: 0 var(--space-4);
   border: 0;
-  border-bottom: 2px solid transparent;
+  border-radius: var(--radius-pill);
   background: none;
   color: var(--color-text-muted);
-  font-weight: var(--weight-medium);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  white-space: nowrap;
   cursor: pointer;
+  transition: background-color var(--duration-normal) var(--ease-snap),
+    color var(--duration-normal) var(--ease-snap),
+    transform var(--duration-fast) var(--ease-snap);
+}
+
+.c-tabs__tab:hover {
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.c-tabs__tab:active {
+  transform: translateY(1px);
 }
 
 .c-tabs__tab.is-active {
-  border-bottom-color: var(--color-accent);
-  color: var(--color-text);
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+}
+
+.c-tabs__tab:focus-visible {
+  outline-offset: -2px;
+}
+
+/* An opened panel settles in. */
+.c-tabs__panel:not([hidden]) {
+  animation: settle var(--duration-normal) var(--ease-snap);
 }
 
 .c-overview {
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-6);
 }
 
 .c-overview__heading {
-  margin-bottom: var(--space-2);
-  font-size: var(--text-md);
+  margin-bottom: var(--space-3);
+  font-size: var(--text-lg);
 }
 
+/* The facts about a server, in one tinted well. */
 .c-details {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-  gap: var(--space-3) var(--space-5);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-5) var(--space-6);
   margin: 0;
+  padding: var(--space-5) var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--grain), var(--color-surface-well);
+  box-shadow: inset 0 0 0 var(--border-width) var(--color-border);
+}
+
+.c-details__row {
+  min-width: 0;
 }
 
 .c-details__row dt {
@@ -127,6 +205,9 @@
 
 .c-details__row dd {
   margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  overflow-wrap: anywhere;
 }
 
 .c-diagnostics {
@@ -138,22 +219,21 @@
 }
 
 .c-diagnostic {
-  padding: var(--space-3);
-  border: var(--border-width) solid var(--color-border);
-  border-left-width: 4px;
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
 }
 
 .c-diagnostic.is-error {
-  border-left-color: var(--color-danger);
+  background: var(--color-danger-wash);
 }
 
 .c-diagnostic.is-warning {
-  border-left-color: var(--color-warning);
+  background: var(--color-warning-wash);
 }
 
 .c-progress {
   width: 100%;
-  height: 0.4rem;
-  accent-color: var(--color-accent);
+  height: 0.5rem;
+  accent-color: var(--color-control);
 }

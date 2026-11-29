@@ -17,8 +17,9 @@
   gap: var(--space-2);
 }
 
+/* The world the server plays: ringed in mint, the colour of a running server. */
 .c-worlds__card.is-active {
-  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-mint-deep), var(--shadow-sm);
 }
 
 .c-worlds__card p {

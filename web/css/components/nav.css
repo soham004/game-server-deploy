@@ -1,74 +1,167 @@
-/* Top bar, side navigation and footer of the app shell. */
+/* The top bar: a torn ink sheet holding the brand, the navigation pills, tasks and the user. */
 .c-topbar {
-  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 300;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "brand nav user";
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: 0 var(--space-5);
-  border-bottom: var(--border-width) solid var(--color-border);
-  background: var(--color-surface);
+  gap: var(--space-5);
+  min-height: calc(var(--topbar-height) + var(--tear-height));
+  padding: 0 var(--space-6) var(--tear-height);
+  color: var(--color-on-ink);
+  filter: var(--shadow-paper);
+  isolation: isolate;
+}
+
+/* The sheet itself, torn along its bottom edge. */
+.c-topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--grain), var(--color-ink);
+  -webkit-mask: var(--tear-mask);
+  mask: var(--tear-mask);
 }
 
 .c-topbar__brand {
+  grid-area: brand;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  color: var(--color-text);
+  gap: var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-on-ink);
+  font-size: var(--text-lg);
   font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-display);
   text-decoration: none;
+  white-space: nowrap;
+}
+
+.c-topbar__logo {
+  width: 2.25rem;
+  height: 2.25rem;
+  transition: transform var(--duration-normal) var(--ease-spring);
+}
+
+.c-topbar__brand:hover .c-topbar__logo {
+  transform: rotate(-8deg);
 }
 
 .c-topbar__user {
+  grid-area: user;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   font-size: var(--text-sm);
 }
 
 .c-topbar__username {
-  color: var(--color-text-muted);
+  padding-inline: var(--space-2);
+  color: var(--color-on-ink-muted);
+  white-space: nowrap;
 }
 
+/* Quiet buttons on the ink sheet take paper ink. */
+.c-topbar .c-button--ghost {
+  color: var(--color-on-ink);
+}
+
+.c-topbar .c-button--ghost:hover {
+  background: var(--color-ink-2);
+}
+
+/* Navigation: pills on the sheet; the current page is a paper pill with ink type. */
 .c-nav {
+  grid-area: nav;
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: var(--space-1);
-  padding: var(--space-4) var(--space-3);
-  border-right: var(--border-width) solid var(--color-border);
-  background: var(--color-surface);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .c-nav__link {
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  color: var(--color-on-ink-muted);
+  font-size: var(--text-md);
   font-weight: var(--weight-medium);
   text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--duration-normal) var(--ease-snap),
+    color var(--duration-normal) var(--ease-snap),
+    transform var(--duration-fast) var(--ease-snap);
 }
 
 .c-nav__link:hover {
-  background: var(--color-surface-muted);
-  color: var(--color-text);
+  background: var(--color-ink-2);
+  color: var(--color-on-ink);
+}
+
+.c-nav__link:active {
+  transform: translateY(1px);
 }
 
 .c-nav__link.is-active {
-  background: var(--color-surface-muted);
-  color: var(--color-text);
+  background: var(--grain), var(--color-on-ink);
+  color: var(--color-ink);
+}
+
+.c-nav__link:focus-visible {
+  outline-color: var(--color-accent);
 }
 
 .c-footer {
-  padding: var(--space-4) var(--space-6);
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding: var(--space-4) var(--space-6) var(--space-6);
   color: var(--color-text-muted);
   font-size: var(--text-xs);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 720px) {
+  .c-topbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "brand user"
+      "nav nav";
+    row-gap: var(--space-1);
+    padding: var(--space-2) var(--space-4) calc(var(--tear-height) + var(--space-2));
+  }
+
+  .c-topbar__brand {
+    min-width: 0;
+    font-size: var(--text-md);
+  }
+
+  .c-topbar__brand span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .c-topbar__logo {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .c-topbar__username {
+    display: none;
+  }
+
   .c-nav {
-    flex-direction: row;
-    overflow-x: auto;
-    border-right: 0;
-    border-bottom: var(--border-width) solid var(--color-border);
-    padding: var(--space-2) var(--space-3);
+    margin-inline: calc(-1 * var(--space-2));
+  }
+
+  .c-footer {
+    padding-inline: var(--space-4);
   }
 }

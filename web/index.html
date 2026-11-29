@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{APP_NAME}}</title>
   <link rel="icon" href="/img/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/css/base.css">
   <link rel="stylesheet" href="/css/layout.css">
@@ -40,21 +41,20 @@
   <div class="l-shell" data-shell hidden>
     <header class="l-shell__header c-topbar">
       <a class="c-topbar__brand" href="/">
-        <img class="c-topbar__logo" src="/img/icon.svg" alt="" width="24" height="24">
+        <img class="c-topbar__logo" src="/img/icon.svg" alt="" width="36" height="36">
         <span>{{APP_NAME}}</span>
       </a>
+      <nav class="l-shell__nav c-nav" aria-label="Main">
+        <a class="c-nav__link" href="/" data-nav="/">Servers</a>
+        <a class="c-nav__link" href="/users" data-nav="/users" data-requires="users.manage" hidden>Users</a>
+        <a class="c-nav__link" href="/settings" data-nav="/settings" data-requires="settings.manage" hidden>Settings</a>
+      </nav>
       <div class="c-topbar__user">
         <div class="c-job-tray" data-job-tray></div>
         <span class="c-topbar__username" data-username></span>
         <button class="c-button c-button--ghost" type="button" data-action="logout">Sign out</button>
       </div>
     </header>
-
-    <nav class="l-shell__nav c-nav" aria-label="Main">
-      <a class="c-nav__link" href="/" data-nav="/">Servers</a>
-      <a class="c-nav__link" href="/users" data-nav="/users" data-requires="users.manage" hidden>Users</a>
-      <a class="c-nav__link" href="/settings" data-nav="/settings" data-requires="settings.manage" hidden>Settings</a>
-    </nav>
 
     <main class="l-shell__main" id="view" tabindex="-1"></main>
 

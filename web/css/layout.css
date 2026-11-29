@@ -1,32 +1,46 @@
-/* App shell layout: top bar, side navigation, main content, footer. */
+/* App shell layout: the ink top bar (brand, navigation, tasks, user), then the page, then the footer. */
 .l-shell {
   display: grid;
-  grid-template-columns: var(--nav-width) minmax(0, 1fr);
-  grid-template-rows: var(--topbar-height) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-areas:
-    "header header"
-    "nav    main"
-    "nav    footer";
-  min-height: 100vh;
+    "header"
+    "main"
+    "footer";
+  min-height: 100dvh;
 }
 
 .l-shell__header {
   grid-area: header;
 }
 
-.l-shell__nav {
-  grid-area: nav;
-}
-
 .l-shell__main {
   grid-area: main;
   width: 100%;
   max-width: var(--content-max);
-  padding: var(--space-6);
+  margin-inline: auto;
+  padding: var(--space-6) var(--space-6) var(--space-7);
 }
 
 .l-shell__main:focus {
   outline: none;
+}
+
+/* Each block of a freshly opened view settles in, one step after the last. */
+.l-shell__main > * {
+  animation: settle var(--duration-long) var(--ease-snap) both;
+}
+
+.l-shell__main > :nth-child(2) {
+  animation-delay: 50ms;
+}
+
+.l-shell__main > :nth-child(3) {
+  animation-delay: 100ms;
+}
+
+.l-shell__main > :nth-child(n + 4) {
+  animation-delay: 150ms;
 }
 
 .l-shell__footer {
@@ -36,14 +50,15 @@
 .l-page-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-4);
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-6);
 }
 
 .l-page-header__title {
-  font-size: var(--text-xl);
+  font-size: var(--text-2xl);
+  line-height: 1.05;
 }
 
 .l-page-header__actions {
@@ -52,18 +67,12 @@
   gap: var(--space-2);
 }
 
-@media (max-width: 900px) {
-  .l-shell {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: var(--topbar-height) auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      "header"
-      "nav"
-      "main"
-      "footer";
+@media (max-width: 720px) {
+  .l-shell__main {
+    padding: var(--space-5) var(--space-4) var(--space-6);
   }
 
-  .l-shell__main {
-    padding: var(--space-4);
+  .l-page-header {
+    margin-bottom: var(--space-5);
   }
 }

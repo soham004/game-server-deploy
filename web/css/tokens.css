@@ -1,25 +1,43 @@
+/* Hallmark · v2.0.0 · theme: hum · deal: manual · genre: playful · shape: app screen · scope: app · redesign: full · posture: full-palette (pear field and action, blue link and focus, coral danger, mint running) · motion: spring on the primary button only, card stock presses, one route entrance · nav: ink top bar, torn edge, pill links · footer: one version line · signature: server tiles as card stock, pressed to open, the bottom edge coloured by state · fonts: Chillax 500/600 self-hosted, system mono for code and the console · logo: new, three card-stock slabs */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, a tabbed admin is a familiar frame; the server tile's state-coloured card-stock edge and the torn ink bar make it this app's own */
+/* Hallmark · sloplint 2.0.0 --scope app over index.html, login.html and setup.html (run on a copy with relative links: the linter resolves "/css/..." against the filesystem root) */
+/* Hallmark · reworded "3–32 characters" to "3 to 32 characters" (setup.html) and "2–4 GB" to "2 to 4 GB" (instance-create.js) · 19 names the dash */
+/* Hallmark · dismissed 41 · this project names the accent's ink --color-accent-contrast, kept from its own token set, and every pear fill applies it */
+/* Hallmark · dismissed 41 · .c-players__section in dark mode is surface L 23 with --color-text, which the dark block swaps to cream in the same token set */
+/* Hallmark · answered F4 · primary and danger are two roles, pear for the action and coral for kill, ban and delete; each screen shows one pear primary */
+/* Hallmark · answered F7 · the shared container recipe in backups.css and its siblings is the existing panel component, reused on purpose across tabs */
+/* Hallmark · answered F7 · pills here are controls or live state: tabs, segmented views, state chips and the memory value chip */
+/* Hallmark · answered F23 · a self-hosted panel behind a sign-in, never indexed; the titles carry the app name */
+
 /*
  * Design tokens: the single source of every visual decision (colour, type, spacing, radius,
- * shadow, motion). Components use only these variables. A redesign (e.g. with the Hallmark
- * skill) should mostly change this file and the component stylesheets.
+ * shadow, motion). Components use only these variables. Theme: Hum (cut paper, card stock that
+ * presses down, blue-black ink, Chillax). Each accent has one job: pear is the primary action,
+ * blue is links and focus, coral is danger, mint is a running server.
  */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  /* Typography */
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Overall scale: every size below is in rem, so this zooms the whole UI, relative to the
+     browser's own font size (90% of it on desktop; phones keep 100% so text stays legible). */
+  --root-scale: 90%;
+
+  /* Typography: Chillax throughout, mono only for code, paths and the console. */
+  --font-display: "Chillax", ui-rounded, system-ui, sans-serif;
+  --font-sans: var(--font-display);
   --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
-  --text-xs: 0.75rem;
-  --text-sm: 0.875rem;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9063rem;
   --text-md: 1rem;
-  --text-lg: 1.125rem;
+  --text-lg: 1.1875rem;
   --text-xl: 1.5rem;
-  --text-2xl: 2rem;
-  --leading-tight: 1.25;
+  --text-2xl: 2.125rem;
+  --leading-tight: 1.1;
   --leading-normal: 1.5;
-  --weight-regular: 400;
+  --weight-regular: 500;
   --weight-medium: 500;
-  --weight-bold: 650;
+  --weight-bold: 600;
+  --tracking-display: -0.03em;
 
   /* Spacing scale */
   --space-1: 0.25rem;
@@ -31,133 +49,209 @@
   --space-7: 3rem;
   --space-8: 4rem;
 
-  /* Shape */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  /* Shape: round everywhere, no square corner. */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
   --border-width: 1px;
+  --edge: 4px; /* the card-stock edge under a control */
+  --edge-tile: 6px; /* the card-stock edge under a server tile */
 
   /* Motion */
   --duration-fast: 120ms;
-  --duration-normal: 200ms;
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --duration-normal: 220ms;
+  --duration-long: 420ms;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* Layout */
-  --nav-width: 220px;
-  --topbar-height: 56px;
+  --topbar-height: 4.25rem;
+  --tear-height: 12px;
   --content-max: 1200px;
 
-  /* Colour: light theme */
-  --color-bg: #f5f6f8;
-  --color-surface: #ffffff;
-  --color-surface-raised: #ffffff;
-  --color-surface-muted: #eceef2;
-  --color-border: #d8dce3;
-  --color-text: #15181e;
-  --color-text-muted: #5a6170;
-  --color-accent: #2f7d4f;
-  --color-accent-hover: #276a43;
-  --color-accent-contrast: #ffffff;
-  --color-danger: #c2362b;
-  --color-danger-contrast: #ffffff;
-  --color-warning: #b26b00;
-  --color-success: #2f7d4f;
-  --color-focus: #2f6fde;
-  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.06);
-  --shadow-md: 0 4px 16px rgb(16 24 40 / 0.10);
+  /* Colour: light (cream paper, blue-black ink) */
+  --color-bg: oklch(96.5% 0.014 95);
+  --color-surface: oklch(98.8% 0.007 95);
+  --color-surface-raised: oklch(98.8% 0.007 95);
+  --color-surface-muted: oklch(93.5% 0.02 95);
+  --color-surface-well: oklch(94.5% 0.018 95);
+  --color-border: oklch(87% 0.016 95);
+  --color-field-edge: oklch(56% 0.014 255);
+  --color-edge: oklch(83% 0.04 88);
+  --color-text: oklch(20% 0.014 255);
+  --color-text-muted: oklch(45% 0.014 255);
+  --color-ink: oklch(20% 0.014 255);
+  --color-ink-2: oklch(29% 0.014 255);
+  --color-on-ink: oklch(96.5% 0.014 95);
+  --color-on-ink-muted: oklch(78% 0.014 95);
+  --color-accent: oklch(87% 0.175 96);
+  --color-accent-hover: oklch(90% 0.16 96);
+  --color-accent-deep: oklch(70% 0.16 88);
+  --color-accent-contrast: oklch(20% 0.014 255);
+  --color-accent-wash: oklch(94% 0.08 96);
+  --color-link: oklch(48% 0.17 250);
+  --color-danger: oklch(55% 0.19 25);
+  --color-danger-fill: oklch(70% 0.2 22);
+  --color-danger-deep: oklch(52% 0.18 22);
+  --color-danger-contrast: oklch(20% 0.014 255);
+  --color-danger-wash: oklch(94% 0.04 22);
+  --color-warning: oklch(52% 0.12 70);
+  --color-warning-wash: oklch(94% 0.06 85);
+  --color-success: oklch(46% 0.12 155);
+  --color-mint: oklch(82% 0.15 152);
+  --color-mint-deep: oklch(56% 0.13 155);
+  --color-success-wash: oklch(94% 0.05 152);
+  --color-info-wash: oklch(94% 0.03 236);
+  --color-sugar: oklch(89% 0.035 236);
+  --color-control: oklch(20% 0.014 255);
+  --color-focus: oklch(50% 0.17 250);
+  --color-shadow: oklch(20% 0.014 255 / 0.22);
+  --shadow-sm: 0 1px 2px oklch(20% 0.014 255 / 0.06), 0 8px 20px -14px oklch(20% 0.014 255 / 0.22);
+  --shadow-md: 0 1px 2px oklch(20% 0.014 255 / 0.08), 0 16px 32px -14px oklch(20% 0.014 255 / 0.32);
+  --shadow-paper: drop-shadow(0 0 0.6px oklch(20% 0.014 255 / 0.3)) drop-shadow(1.5px 2.5px 1.5px oklch(20% 0.014 255 / 0.1)) drop-shadow(5px 10px 14px oklch(20% 0.014 255 / 0.12));
+
+  /* Paper surfaces: a fine grain and a long fibre, generated, never a picture. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .1 0 0 0 0 .16 .3 0 0 0 -.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='turbulence' baseFrequency='.004 .09' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .35 .22 0 0 0 -.08'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  /* The torn bottom edge of the top bar: a solid body and a seamless 240px strip of tear. */
+  --tear-mask: linear-gradient(black, black) top / 100% calc(100% - var(--tear-height)) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 12' preserveAspectRatio='none'%3E%3Cpath d='M0 0H240V5.4L237.5 7.2L235 9.6L232.5 7.5L230 6.9L227.5 8.3L225 7.3L222.5 7.1L220 4.8L217.5 7.8L215 8.2L212.5 8.8L210 9L207.5 6.9L205 5.2L202.5 4.5L200 6.4L197.5 8.1L195 7.4L192.5 6L190 5.4L187.5 5L185 6.2L182.5 6L180 8.1L177.5 7.2L175 4.5L172.5 2.6L170 3.4L167.5 2.2L165 3.5L162.5 4.2L160 7.1L157.5 6.3L155 5.8L152.5 5.3L150 7.8L147.5 8.1L145 7.4L142.5 5.5L140 4.4L137.5 6L135 9.1L132.5 8.2L130 5.3L127.5 6.2L125 3.9L122.5 4.5L120 4.1L117.5 5.3L115 5.2L112.5 5.9L110 9.4L107.5 6.9L105 3.3L102.5 6.8L100 10.3L97.5 9.6L95 6L92.5 7.7L90 7.3L87.5 8.6L85 10.1L82.5 9.2L80 7.7L77.5 6.5L75 4.7L72.5 4.9L70 3.9L67.5 6L65 9.2L62.5 8.9L60 6.2L57.5 5.2L55 3.7L52.5 4.4L50 3.5L47.5 5.4L45 6.3L42.5 3.3L40 3.3L37.5 5L35 6.8L32.5 4L30 3.4L27.5 5.4L25 5.7L22.5 6.1L20 7L17.5 4.1L15 3.5L12.5 7.2L10 7.9L7.5 5.3L5 4.1L2.5 5.5L0 5.4Z'/%3E%3C/svg%3E") bottom left / 240px var(--tear-height) repeat-x;
 
   /* Code editor highlighting (css/components/code-editor.css) */
-  --code-keyword: #8a3ab9;
-  --code-string: #2a7a3b;
-  --code-number: #a0521a;
-  --code-comment: #6b7280;
-  --code-property: #1d5fa8;
-  --code-atom: #b03a6e;
-  --code-added: rgb(47 125 79 / 0.16);
-  --code-deleted: rgb(194 54 43 / 0.16);
+  --code-keyword: oklch(48% 0.17 305);
+  --code-string: oklch(48% 0.12 150);
+  --code-number: oklch(52% 0.13 55);
+  --code-comment: oklch(52% 0.014 255);
+  --code-property: oklch(48% 0.15 250);
+  --code-atom: oklch(50% 0.17 350);
+  --code-added: oklch(82% 0.15 152 / 0.28);
+  --code-deleted: oklch(70% 0.2 22 / 0.2);
 
-  /* Console (dark in both themes, like a terminal) */
-  --color-console-bg: #0d1014;
-  --color-console-text: #d7dde5;
-  --color-console-muted: #9aa2b1;
-  --color-console-warn: #e8c071;
-  --color-console-error: #ff8a80;
-  --color-console-input: #8fc7ff;
+  /* Console (dark in both themes, like a terminal): the ink sheet. */
+  --color-console-bg: oklch(20% 0.014 255);
+  --color-console-text: oklch(92% 0.012 95);
+  --color-console-muted: oklch(72% 0.014 255);
+  --color-console-warn: oklch(87% 0.15 96);
+  --color-console-error: oklch(76% 0.15 22);
+  --color-console-input: oklch(80% 0.1 236);
 
   /* The 16 ANSI terminal colours servers print, tuned for the (always dark) console background.
      0–7 normal, 8–15 bright. "Black" is lifted so it stays visible. */
-  --ansi-0: #4b5263;
-  --ansi-1: #e06c75;
-  --ansi-2: #98c379;
-  --ansi-3: #d7ba7d;
-  --ansi-4: #61afef;
-  --ansi-5: #c678dd;
-  --ansi-6: #56b6c2;
-  --ansi-7: #c8ccd4;
-  --ansi-8: #7f848e;
-  --ansi-9: #ff7b86;
-  --ansi-10: #b5e890;
-  --ansi-11: #f0d58a;
-  --ansi-12: #82c4ff;
-  --ansi-13: #e09cf5;
-  --ansi-14: #7fd8e3;
-  --ansi-15: #ffffff;
+  --ansi-0: oklch(52% 0.02 255);
+  --ansi-1: oklch(68% 0.16 22);
+  --ansi-2: oklch(78% 0.14 150);
+  --ansi-3: oklch(82% 0.12 90);
+  --ansi-4: oklch(72% 0.13 245);
+  --ansi-5: oklch(72% 0.14 315);
+  --ansi-6: oklch(76% 0.1 205);
+  --ansi-7: oklch(86% 0.01 255);
+  --ansi-8: oklch(62% 0.015 255);
+  --ansi-9: oklch(74% 0.17 22);
+  --ansi-10: oklch(86% 0.15 150);
+  --ansi-11: oklch(89% 0.14 96);
+  --ansi-12: oklch(80% 0.12 245);
+  --ansi-13: oklch(82% 0.13 315);
+  --ansi-14: oklch(85% 0.1 205);
+  --ansi-15: oklch(98% 0.006 95);
 }
 
+/* Phones keep the browser's full size. */
+@media (max-width: 720px) {
+  :root {
+    --root-scale: 100%;
+  }
+}
+
+/* Dark: the torn ink sheet becomes the paper; card stock is a step lighter, accents stay. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-bg: #0f1115;
-    --color-surface: #171a20;
-    --color-surface-raised: #1d2128;
-    --color-surface-muted: #232831;
-    --color-border: #2e3440;
-    --color-text: #e8eaee;
-    --color-text-muted: #9aa2b1;
-    --color-accent: #4fb176;
-    --color-accent-hover: #63c389;
-    --color-accent-contrast: #0b1a11;
-    --color-danger: #ef6a5e;
-    --color-danger-contrast: #1d0b09;
-    --color-warning: #e3a23b;
-    --color-success: #4fb176;
-    --color-focus: #6b9cff;
-    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
-    --shadow-md: 0 6px 20px rgb(0 0 0 / 0.45);
-    --code-keyword: #c792ea;
-    --code-string: #a5d6a7;
-    --code-number: #f3a25b;
-    --code-comment: #8b93a3;
-    --code-property: #82b1ff;
-    --code-atom: #f48fb1;
-    --code-added: rgb(79 177 118 / 0.18);
-    --code-deleted: rgb(239 106 94 / 0.18);
+    color-scheme: dark;
+    --color-bg: oklch(18% 0.014 255);
+    --color-surface: oklch(23% 0.015 255);
+    --color-surface-raised: oklch(25% 0.016 255);
+    --color-surface-muted: oklch(27% 0.016 255);
+    --color-surface-well: oklch(21% 0.014 255);
+    --color-border: oklch(32% 0.016 255);
+    --color-field-edge: oklch(58% 0.014 255);
+    --color-edge: oklch(13% 0.012 255);
+    --color-text: oklch(94% 0.012 95);
+    --color-text-muted: oklch(76% 0.014 255);
+    --color-ink: oklch(13% 0.012 255);
+    --color-ink-2: oklch(20% 0.014 255);
+    --color-on-ink: oklch(94% 0.012 95);
+    --color-on-ink-muted: oklch(76% 0.014 255);
+    --color-accent-wash: oklch(32% 0.06 96);
+    --color-link: oklch(76% 0.12 245);
+    --color-danger: oklch(74% 0.15 22);
+    --color-danger-deep: oklch(48% 0.16 22);
+    --color-danger-wash: oklch(30% 0.06 22);
+    --color-warning: oklch(84% 0.13 85);
+    --color-warning-wash: oklch(30% 0.05 85);
+    --color-success: oklch(80% 0.14 152);
+    --color-mint-deep: oklch(52% 0.12 155);
+    --color-success-wash: oklch(29% 0.05 152);
+    --color-info-wash: oklch(29% 0.035 245);
+    --color-control: oklch(87% 0.175 96);
+    --color-focus: oklch(76% 0.13 245);
+    --color-shadow: oklch(8% 0.01 255 / 0.6);
+    --shadow-sm: 0 1px 2px oklch(8% 0.01 255 / 0.4), 0 8px 20px -12px oklch(8% 0.01 255 / 0.6);
+    --shadow-md: 0 1px 2px oklch(8% 0.01 255 / 0.5), 0 16px 32px -12px oklch(8% 0.01 255 / 0.7);
+    --shadow-paper: drop-shadow(0 0 0.6px oklch(8% 0.01 255 / 0.6)) drop-shadow(1.5px 2.5px 1.5px oklch(8% 0.01 255 / 0.35)) drop-shadow(5px 10px 14px oklch(8% 0.01 255 / 0.45));
+    --code-keyword: oklch(78% 0.13 305);
+    --code-string: oklch(82% 0.12 150);
+    --code-number: oklch(80% 0.12 60);
+    --code-comment: oklch(66% 0.014 255);
+    --code-property: oklch(78% 0.11 245);
+    --code-atom: oklch(80% 0.12 350);
+    --code-added: oklch(82% 0.15 152 / 0.18);
+    --code-deleted: oklch(70% 0.2 22 / 0.2);
+    --color-console-bg: oklch(13% 0.012 255);
   }
 }
 
 :root[data-theme="dark"] {
-  --color-bg: #0f1115;
-  --color-surface: #171a20;
-  --color-surface-raised: #1d2128;
-  --color-surface-muted: #232831;
-  --color-border: #2e3440;
-  --color-text: #e8eaee;
-  --color-text-muted: #9aa2b1;
-  --color-accent: #4fb176;
-  --color-accent-hover: #63c389;
-  --color-accent-contrast: #0b1a11;
-  --color-danger: #ef6a5e;
-  --color-danger-contrast: #1d0b09;
-  --color-warning: #e3a23b;
-  --color-success: #4fb176;
-  --color-focus: #6b9cff;
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-md: 0 6px 20px rgb(0 0 0 / 0.45);
-  --code-keyword: #c792ea;
-  --code-string: #a5d6a7;
-  --code-number: #f3a25b;
-  --code-comment: #8b93a3;
-  --code-property: #82b1ff;
-  --code-atom: #f48fb1;
-  --code-added: rgb(79 177 118 / 0.18);
-  --code-deleted: rgb(239 106 94 / 0.18);
+  color-scheme: dark;
+  --color-bg: oklch(18% 0.014 255);
+  --color-surface: oklch(23% 0.015 255);
+  --color-surface-raised: oklch(25% 0.016 255);
+  --color-surface-muted: oklch(27% 0.016 255);
+  --color-surface-well: oklch(21% 0.014 255);
+  --color-border: oklch(32% 0.016 255);
+  --color-field-edge: oklch(58% 0.014 255);
+  --color-edge: oklch(13% 0.012 255);
+  --color-text: oklch(94% 0.012 95);
+  --color-text-muted: oklch(76% 0.014 255);
+  --color-ink: oklch(13% 0.012 255);
+  --color-ink-2: oklch(20% 0.014 255);
+  --color-on-ink: oklch(94% 0.012 95);
+  --color-on-ink-muted: oklch(76% 0.014 255);
+  --color-accent-wash: oklch(32% 0.06 96);
+  --color-link: oklch(76% 0.12 245);
+  --color-danger: oklch(74% 0.15 22);
+  --color-danger-deep: oklch(48% 0.16 22);
+  --color-danger-wash: oklch(30% 0.06 22);
+  --color-warning: oklch(84% 0.13 85);
+  --color-warning-wash: oklch(30% 0.05 85);
+  --color-success: oklch(80% 0.14 152);
+  --color-mint-deep: oklch(52% 0.12 155);
+  --color-success-wash: oklch(29% 0.05 152);
+  --color-info-wash: oklch(29% 0.035 245);
+  --color-control: oklch(87% 0.175 96);
+  --color-focus: oklch(76% 0.13 245);
+  --color-shadow: oklch(8% 0.01 255 / 0.6);
+  --shadow-sm: 0 1px 2px oklch(8% 0.01 255 / 0.4), 0 8px 20px -12px oklch(8% 0.01 255 / 0.6);
+  --shadow-md: 0 1px 2px oklch(8% 0.01 255 / 0.5), 0 16px 32px -12px oklch(8% 0.01 255 / 0.7);
+  --shadow-paper: drop-shadow(0 0 0.6px oklch(8% 0.01 255 / 0.6)) drop-shadow(1.5px 2.5px 1.5px oklch(8% 0.01 255 / 0.35)) drop-shadow(5px 10px 14px oklch(8% 0.01 255 / 0.45));
+  --code-keyword: oklch(78% 0.13 305);
+  --code-string: oklch(82% 0.12 150);
+  --code-number: oklch(80% 0.12 60);
+  --code-comment: oklch(66% 0.014 255);
+  --code-property: oklch(78% 0.11 245);
+  --code-atom: oklch(80% 0.12 350);
+  --code-added: oklch(82% 0.15 152 / 0.18);
+  --code-deleted: oklch(70% 0.2 22 / 0.2);
+  --color-console-bg: oklch(13% 0.012 255);
 }

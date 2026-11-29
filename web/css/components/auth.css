@@ -1,34 +1,85 @@
-/* Standalone sign-in and setup pages. */
+/* Standalone sign-in and setup pages: one card-stock sheet on a tilted sugar-paper mat. */
 .l-auth {
   display: grid;
   place-items: center;
-  padding: var(--space-5) var(--space-4);
+  min-height: 100dvh;
+  padding: var(--space-7) var(--space-4);
 }
 
 .c-auth {
+  position: relative;
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-6);
   width: 100%;
-  max-width: 26rem;
+  max-width: 27rem;
   padding: var(--space-6);
-  border: var(--border-width) solid var(--color-border);
+  isolation: isolate;
+  animation: settle var(--duration-long) var(--ease-snap) both;
+}
+
+/* The sheet's face. */
+.c-auth::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-md);
+  background: var(--grain), var(--fibre), var(--color-surface);
+  box-shadow: 0 0 0 var(--border-width) var(--color-border), var(--shadow-md);
+}
+
+/* The mat behind the sheet, cut a little crooked. */
+.c-auth::before {
+  content: "";
+  position: absolute;
+  inset: var(--space-3) calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) calc(-1 * var(--space-3));
+  z-index: -2;
+  border-radius: var(--radius-lg);
+  background: var(--grain), var(--fibre), var(--color-sugar);
+  transform: rotate(-2.5deg);
 }
 
 .c-auth__header {
   display: grid;
-  justify-items: center;
-  gap: var(--space-2);
-  text-align: center;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.c-auth__logo {
+  width: 3.5rem;
+  height: 3.5rem;
+  transform: rotate(-6deg);
 }
 
 .c-auth__title {
-  font-size: var(--text-xl);
+  font-size: var(--text-2xl);
+  line-height: 1.05;
 }
 
 .c-auth__subtitle {
   color: var(--color-text-muted);
-  font-size: var(--text-sm);
+}
+
+.c-auth .c-form__title {
+  font-size: var(--text-lg);
+}
+
+.c-auth .c-input {
+  min-height: 2.75rem;
+}
+
+.c-auth .c-button--block {
+  min-height: 3rem;
+  margin-top: var(--space-2);
+  font-size: var(--text-md);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .c-auth::before {
+    background: var(--grain), var(--color-ink-2);
+  }
+}
+
+:root[data-theme="dark"] .c-auth::before {
+  background: var(--grain), var(--color-ink-2);
 }

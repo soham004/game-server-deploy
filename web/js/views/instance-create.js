@@ -31,7 +31,7 @@ export function mount(root) {
     h('div', { class: 'c-field' },
       h('label', { class: 'c-field__label', for: 'create-memory' }, 'Maximum memory ', memoryOutput),
       memory,
-      h('p', { class: 'c-field__hint' }, '2–4 GB suits most small servers; modpacks often need 6 GB or more.'),
+      h('p', { class: 'c-field__hint' }, '2 to 4 GB suits most small servers; modpacks often need 6 GB or more.'),
     ),
     h('label', { class: 'c-check' },
       h('input', { type: 'checkbox', name: 'eula_accepted', value: 'yes' }),
