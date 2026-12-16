@@ -661,7 +661,7 @@ done
             .await
             .expect("the child's pid was printed");
         let pid = child.trim_start_matches("CHILD ").trim().to_owned();
-        let alive = || std::path::Path::new("/proc").join(&pid).exists();
+        let alive = || process::is_running(&pid);
         assert!(alive(), "{child}");
 
         handle.stop().await.unwrap();
@@ -835,7 +835,7 @@ done
             tokio::time::sleep(Duration::from_millis(50)).await;
         }
         let escaped = escaped.expect("the escaping process started");
-        let alive = || std::path::Path::new("/proc").join(&escaped).exists();
+        let alive = || process::is_running(&escaped);
         assert!(alive());
 
         handle.stop().await.unwrap();

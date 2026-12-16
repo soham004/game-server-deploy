@@ -226,6 +226,22 @@ pub(crate) fn exit_info(status: std::process::ExitStatus) -> ExitInfo {
     }
 }
 
+/// Whether process `pid` still runs. A killed process stays in `/proc` as a zombie until its
+/// parent reaps it, and it runs nothing, so it counts as gone. Orphans are reaped by PID 1, and in
+/// a CI job container PID 1 never does that (the app's image runs tini for this reason).
+#[cfg(all(test, unix))]
+pub(crate) fn is_running(pid: &str) -> bool {
+    let Ok(stat) = std::fs::read_to_string(std::path::Path::new("/proc").join(pid.trim()).join("stat"))
+    else {
+        return false;
+    };
+    // The state comes after the command name, which is in parentheses and may contain anything.
+    let state = stat
+        .rsplit_once(')')
+        .and_then(|(_, rest)| rest.trim_start().chars().next());
+    !matches!(state, None | Some('Z' | 'X'))
+}
+
 #[cfg(all(test, unix))]
 #[allow(clippy::unwrap_used)]
 mod tests {
@@ -306,10 +322,6 @@ mod tests {
         assert!(started.elapsed() < Duration::from_secs(4), "drain is bounded");
     }
 
-    fn is_alive(pid: &str) -> bool {
-        std::path::Path::new("/proc").join(pid.trim()).exists()
-    }
-
     /// What a process started in its group must not go on running after it: its files would keep
     /// changing under whatever the app does next.
     #[tokio::test]
@@ -318,7 +330,7 @@ mod tests {
         assert!(matches!(outcome, RunOutcome::Exited(exit) if exit.code == Some(0)));
         let child = lines.first().expect("the child's pid was printed");
         for _ in 0..50 {
-            if !is_alive(child) {
+            if !is_running(child) {
                 return;
             }
             tokio::time::sleep(Duration::from_millis(100)).await;
