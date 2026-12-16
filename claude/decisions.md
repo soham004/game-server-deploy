@@ -678,6 +678,7 @@ Members manage only the instances they are granted. Member quotas (instance coun
     server's arguments, which were visible there anyway, and not its environment.
 - **Tests moved:** the Landlock tests are now in `gsd-app/tests/sandbox.rs`, where Cargo says where the binary is. A test binary can't
   be a launcher, so the root-only kernel tests in `gsd-core` use `target/debug/gsd` and need it built first; CI builds it in the step before.
+  They take `$GSD_BIN` first, which CI sets: Cargo 1.100 moved test binaries out of `target/debug/deps/`, so guessing broke once.
 - `unsafe` remains inside `std`, `tokio`, `nix`, `landlock` and other dependencies, as in any Rust program. This covers only our code.
 - Tested: the launcher's result (same program, arguments, environment and folder), a failed launch running nothing, and that removing the
   signal call fails its test. As a normal user: all seven loaders installed or started, a real NeoForge build change, real mods and plugins

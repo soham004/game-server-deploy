@@ -295,12 +295,19 @@ pub(crate) mod kernel {
     }
 
     /// The app binary, as the launcher. This test binary can't be one (it would run the tests), and
-    /// Cargo only tells integration tests where binaries are, so look next to it:
-    /// `target/debug/deps/<this>` and `target/debug/gsd`.
+    /// Cargo only tells integration tests where binaries are. So: `$GSD_BIN` (as the e2e tests use),
+    /// else the nearest `gsd` above this test binary. Cargo's layout for test binaries isn't stable:
+    /// up to 1.99 this was `target/debug/deps/<this>`, from 1.100 it is deeper under
+    /// `target/debug/build/`, while the app stays at `target/debug/gsd`.
     fn built_app() -> Option<std::path::PathBuf> {
+        if let Some(app) = std::env::var_os("GSD_BIN") {
+            return Some(app.into());
+        }
         let this = std::env::current_exe().ok()?;
-        let app = this.parent()?.parent()?.join("gsd");
-        app.exists().then_some(app)
+        this.ancestors()
+            .skip(1)
+            .map(|dir| dir.join("gsd"))
+            .find(|app| app.is_file())
     }
 
     /// Skips the test (prints why), or fails it where the environment promised these tests can

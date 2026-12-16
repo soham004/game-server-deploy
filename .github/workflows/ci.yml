@@ -63,11 +63,12 @@ jobs:
       - name: Hard limits against the real kernel (cgroup v2, as root)
         # These tests skip themselves without root; REQUIRE_KERNEL_TESTS turns a skip into a
         # failure here. Each builds a private group under /sys/fs/cgroup and removes it. They use
-        # target/debug/gsd, built in the step above, as the sandbox launcher.
+        # target/debug/gsd, built in the step above, as the sandbox launcher (named by GSD_BIN, since
+        # Cargo's layout for test binaries can change between releases).
         run: |
           exe=$(cargo test -p gsd-core --lib --locked --no-run --message-format=json \
             | jq -r 'select(.profile.test == true and .target.kind == ["lib"]) | .executable')
-          sudo env REQUIRE_KERNEL_TESTS=1 "$exe" --test-threads=1 \
+          sudo env REQUIRE_KERNEL_TESTS=1 GSD_BIN="$PWD/target/debug/gsd" "$exe" --test-threads=1 \
             cgroup::tests::kernel explains_when_the_memory_ceiling_stopped_the_server
 
   windows:
