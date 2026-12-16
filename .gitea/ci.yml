@@ -1,0 +1,153 @@
+name: CI
+
+# Gitea version of .github/workflows/ci.yml. Save as .gitea/workflows/ci.yml.
+# Gitea uses only this folder once it exists, and GitHub ignores it, so each site runs its own file.
+#
+# Secrets needed in Gitea (repo Settings > Actions > Secrets):
+#   REGISTRY_TOKEN      Gitea access token with package read and write
+#   CURSEFORGE_API_KEY  same key as on GitHub
+#
+# Not run here, because the runner can't do them: the Windows job, the sandbox and cgroup tests
+# that need root on a real machine, and the Minecraft e2e test.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  REGISTRY: git.sohamdedev.com
+  # The runner is arm64. For x86 machines too, use "linux/amd64,linux/arm64".
+  # The amd64 half is emulated, so expect it to be very slow.
+  PLATFORMS: linux/arm64
+  DOCKER_BUILD_SUMMARY: "false"
+  DOCKER_BUILD_RECORD_UPLOAD: "false"
+
+jobs:
+  linux:
+    name: Linux (fmt, clippy, test)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Tests
+        # Jobs run as root here, so the kernel tests would no longer skip themselves,
+        # and they can't write to /sys/fs/cgroup inside a job container.
+        run: |
+          cargo test --workspace --locked -- \
+            --skip cgroup::tests::kernel \
+            --skip explains_when_the_memory_ceiling_stopped_the_server
+      - name: CurseForge client against the real API
+        env:
+          CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
+          CURSEFORGE_REQUIRED: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '1' || '' }}
+        run: cargo test -p gsd-mods --test curseforge_live --locked
+      - run: bash scripts/check-branding.sh
+      - run: bash scripts/check-secrets.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Frontend (syntax check + unit tests, no dependencies)
+        run: |
+          find web/js -name '*.js' -print0 | xargs -0 -n1 node --check
+          node --test 'tests/web/*.test.mjs'
+
+  docker-test:
+    name: Docker image (build, health, sandbox)
+    runs-on: ubuntu-24.04
+    needs: linux
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove leftovers from an earlier run
+        # Unlike on GitHub, the runner's Docker daemon is kept between runs.
+        run: docker rm -f app-ci 2>/dev/null || true
+      - name: A .env file stays out of the build
+        run: |
+          echo 'CURSEFORGE_API_KEY=stand-in' > .env
+          printf 'FROM busybox:1.37\nCOPY . /context\nRUN test ! -e /context/.env\n' \
+            | docker build --no-cache -f - .
+          rm .env
+      # No setup-buildx and no gha cache: the runner's own daemon keeps the layers.
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          provenance: false
+          tags: app:ci
+      - name: Container starts and reports healthy
+        run: |
+          docker run -d --name app-ci app:ci
+          for i in $(seq 1 30); do
+            status=$(docker inspect -f '{{.State.Health.Status}}' app-ci 2>/dev/null || echo starting)
+            [ "$status" = healthy ] && break
+            sleep 2
+          done
+          docker logs app-ci
+          docker exec app-ci /usr/local/lib/app/entrypoint.sh healthcheck
+      - name: Sandbox self-test inside the container (production capabilities)
+        run: |
+          docker run --rm \
+            --cap-drop ALL --cap-add SETUID --cap-add SETGID --cap-add CHOWN \
+            --cap-add DAC_OVERRIDE --cap-add FOWNER --cap-add KILL \
+            app:ci isolation-check
+      - name: Clean up
+        if: always()
+        run: |
+          docker rm -f app-ci 2>/dev/null || true
+          docker image prune -f
+
+  publish:
+    name: Publish to the Gitea registry
+    if: github.event_name != 'pull_request'
+    needs: [linux, docker-test]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Image name (must be lowercase)
+        shell: bash
+        run: echo "IMAGE=${REGISTRY}/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,format=short
+          labels: |
+            org.opencontainers.image.description=Self-hosted game server manager (Minecraft first)
+      - uses: docker/setup-qemu-action@v3
+        if: contains(env.PLATFORMS, 'amd64')
+      - uses: docker/setup-buildx-action@v3
+        if: contains(env.PLATFORMS, 'amd64')
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.repository_owner }}
+          # Gitea's built-in job token can't push packages, so this is a personal access token.
+          password: ${{ secrets.REGISTRY_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: ${{ env.PLATFORMS }}
+          push: true
+          provenance: false
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
